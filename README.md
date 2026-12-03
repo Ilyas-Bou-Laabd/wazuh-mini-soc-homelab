@@ -16,9 +16,9 @@
 
 ## 📌 Table of Contents
 1. [Project Goals](#-project-goals)
-2. [Architecture](#-architecture)
+2. [Architecture](#architecture)
 3. [Tech Stack](#-tech-stack)
-4. [How to Build It](#-how-to-build-it)
+4. [How to Build It](#how-to-build-it)
 5. [Attack Simulations & Detections](#-attack-simulations--detections)
 6. [Results & Screenshots](#-results--screenshots)
 7. [Security Findings](#-security-findings)

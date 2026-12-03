@@ -10,7 +10,7 @@
 > A fully virtualized, resource-optimized **Security Operations Center (SOC)** lab: collect endpoint telemetry, simulate attacks, detect them in a SIEM, and map the alerts to **MITRE ATT&CK** — all on an 8 GB RAM laptop.
 
 📖 **Want to build it yourself? Follow the step-by-step guide (with troubleshooting):**
-👉 **https://YOUR_USERNAME.github.io/wazuh-mini-soc-homelab/**
+👉 **https://Ilyas-Bou-Laabd.github.io/wazuh-mini-soc-homelab/**
 
 ---
 

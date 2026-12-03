@@ -1,0 +1,41 @@
+# SSL Certificates & Private Keys
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+id_rsa*
+wazuh_indexer_ssl_certs/
+certs/
+
+# Environment & Secrets
+.env
+.env.*
+*.env
+!.env.example
+internal_users.yml
+client.keys
+
+# Wazuh / Docker data & logs
+config/
+docker-compose.yml
+docker-compose*.yml
+wazuh-docker/
+data/
+*.log
+
+# Captures & backups (may contain sensitive data)
+*.pcap
+*.pcapng
+*.bak
+*.tmp
+*.swp
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

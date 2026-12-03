@@ -1,0 +1,5 @@
+.env
+*.pem
+*.key
+certs/
+config/wazuh_indexer_ssl_certs/

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a Mini SOC Lab with Wazuh + Kali — Step-by-Step Guide</title>
+<meta name="description" content="Step-by-step guide to build a Mini SOC home lab: Wazuh SIEM in Docker (WSL 2) with a Kali Linux endpoint.">
+<style>
+:root{--bg:#f7f9fc;--card:#fff;--text:#1b2733;--muted:#5b6b7b;--accent:#0b6bcb;--border:#dde4ec;--code:#0f1b2a;--codetxt:#d7e6f7;--warn:#fff4e0;--warnb:#f0b44c;--ok:#e6f6ec;--okb:#4cae72}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1621;--card:#16212e;--text:#e4ecf4;--muted:#9bb0c4;--accent:#5aa9f5;--border:#27384a;--code:#08111b;--codetxt:#d7e6f7;--warn:#33280f;--warnb:#a87a1c;--ok:#12301e;--okb:#2f8a52}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:48px 20px 32px;text-align:center;background:linear-gradient(135deg,#0b3d75,#0b6bcb);color:#fff}
+header h1{margin:0 0 8px;font-size:clamp(1.6rem,4vw,2.4rem)}
+header p{margin:0 auto;max-width:680px;opacity:.92}
+.badges{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badges span{background:rgba(255,255,255,.16);padding:4px 12px;border-radius:99px;font-size:.82rem}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:.9rem}
+nav a{color:var(--accent);text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin:20px 0}
+h2{margin-top:0;font-size:1.35rem}
+h2 .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:.95rem;margin-right:10px}
+h3{margin:22px 0 6px;font-size:1.02rem}
+p,li{color:var(--text)}
+.muted{color:var(--muted);font-size:.92rem}
+.box{border-left:4px solid;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:.95rem}
+.warn{background:var(--warn);border-color:var(--warnb)}
+.ok{background:var(--ok);border-color:var(--okb)}
+.wrap{position:relative;margin:10px 0}
+pre{margin:0;background:var(--code);color:var(--codetxt);padding:14px 16px;border-radius:10px;overflow-x:auto;font:.86rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.copy{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:6px;padding:3px 10px;font-size:.75rem;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.3)}
+code.i{background:var(--bg);border:1px solid var(--border);padding:1px 6px;border-radius:5px;font-size:.88em}
+.os{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.os button{flex:1;min-width:180px;padding:10px 14px;border-radius:10px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-weight:600;cursor:pointer}
+.os button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+details{border:1px solid var(--border);border-radius:10px;margin:10px 0;padding:0 14px;background:var(--bg)}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+details[open] summary{border-bottom:1px solid var(--border);margin-bottom:10px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff;margin-right:8px;vertical-align:middle}
+.hide{display:none}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:0 16px 40px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Build Your Own Mini SOC Lab</h1>
+  <p>Deploy the Wazuh SIEM with Docker, enroll a Kali Linux endpoint, generate attacks and watch them appear in the dashboard — on an 8&nbsp;GB RAM machine.</p>
+  <div class="badges"><span>Wazuh 4.14.10</span><span>Docker</span><span>WSL 2 / Linux</span><span>Kali Linux</span><span>MITRE ATT&amp;CK</span></div>
+</header>
+
+<nav>
+  <a href="#intro">Overview</a><a href="#s1" class="win">1 · Windows</a><a href="#s2">2 · Wazuh</a><a href="#s3">3 · Kali</a><a href="#s4">4 · Agent</a><a href="#s5">5 · Test</a><a href="#trouble">Troubleshooting</a>
+</nav>
+
+<main>
+<section id="intro">
+  <h2>Before you start</h2>
+  <p><strong>What you will build:</strong> three Wazuh containers (<code class="i">wazuh.manager</code>, <code class="i">wazuh.indexer</code>, <code class="i">wazuh.dashboard</code>) on your host, and a Kali Linux VM running a Wazuh agent that sends its logs to them.</p>
+  <p><strong>You need:</strong> 8&nbsp;GB RAM, about 30&nbsp;GB of free disk, virtualization enabled in BIOS, VMware Workstation (or VirtualBox) with a Kali image, and Docker.</p>
+  <p><strong>Which system is your host?</strong></p>
+  <div class="os">
+    <button id="bWin" class="on" onclick="setOS('win')">🪟 Windows (WSL 2)</button>
+    <button id="bLin" onclick="setOS('lin')">🐧 Linux</button>
+  </div>
+  <p class="muted">Linux users skip Step 1: the page hides it for you.</p>
+  <div class="box warn">⚠️ <strong>Lab use only.</strong> Run attack simulations only on machines you own. The default passwords below are public Wazuh defaults: change them for anything beyond a private lab.</div>
+</section>
+
+<section id="s1" class="win">
+  <h2><span class="n">1</span>Prepare Windows &amp; WSL 2 <span class="tag">Windows only</span></h2>
+  <p>Free some disk space first (a full drive is the #1 cause of Docker errors), then cap WSL 2 so it cannot eat all your RAM.</p>
+  <h3>Create or edit <code class="i">%UserProfile%\.wslconfig</code></h3>
+<div class="wrap"><pre>[wsl2]
+memory=4GB
+processors=2
+swap=2GB</pre></div>
+  <h3>Restart WSL (PowerShell)</h3>
+<div class="wrap"><pre>wsl --shutdown
+wsl --list --running</pre></div>
+  <div class="box warn">Only if Docker Desktop's internal WSL distro is corrupted or stuck after freeing disk space, run <code class="i">wsl --unregister docker-desktop</code>, then relaunch Docker Desktop and wait for “Engine running”. See <a href="#t2">Troubleshooting</a>.</div>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>Deploy the Wazuh single-node stack</h2>
+  <p>Run these in your Ubuntu (WSL) or Linux terminal.</p>
+  <h3>Clone the official Wazuh Docker project</h3>
+<div class="wrap"><pre>mkdir -p ~/soc-lab &amp;&amp; cd ~/soc-lab
+git clone https://github.com/wazuh/wazuh-docker.git -b v4.14.10
+cd wazuh-docker/single-node</pre></div>
+  <h3>Lower the indexer's Java heap (low-RAM tuning)</h3>
+  <p>Open the compose file and, under <code class="i">wazuh.indexer → environment</code>, make sure this line is present:</p>
+<div class="wrap"><pre>nano docker-compose.yml
+
+# under wazuh.indexer -> environment:
+- "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g"</pre></div>
+<div class="wrap"><pre>grep -n "JAVA_OPTS" docker-compose.yml</pre></div>
+  <h3>Generate the TLS certificates</h3>
+<div class="wrap"><pre>docker compose -f generate-indexer-certs.yml run --rm generator
+ls config/wazuh_indexer_ssl_certs/</pre></div>
+  <h3>Set the kernel parameter and start everything</h3>
+<div class="wrap"><pre>sudo sysctl -w vm.max_map_count=262144
+echo "vm.max_map_count=262144" | sudo tee -a /etc/sysctl.conf
+docker compose up -d
+docker compose ps</pre></div>
+  <div class="box ok">✅ Open <code class="i">https://localhost</code>, accept the self-signed certificate warning, and sign in with <code class="i">admin</code> / <code class="i">SecretPassword</code> once the containers finish initializing (allow 2–5 minutes).</div>
+  <p class="muted">Need a clean reset? <code class="i">docker compose down -v --remove-orphans</code> then <code class="i">docker compose up -d</code> (this deletes all stored data).</p>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>Bring up Kali &amp; fix network connectivity</h2>
+  <p>In VMware Workstation give the Kali VM 1.5–2&nbsp;GB RAM and set its network adapter to <strong>NAT</strong>, connected. Then inside Kali:</p>
+  <h3>Check the interface and get an IP address</h3>
+<div class="wrap"><pre>ip link show
+sudo ip link set eth0 up
+sudo nmcli networking on
+sudo systemctl restart NetworkManager
+sudo dhclient -v eth0
+ip -4 addr show eth0
+ip route</pre></div>
+  <h3>Find your host's IPv4 and test reachability</h3>
+  <p>On Windows run <code class="i">ipconfig</code> (Wi-Fi or Ethernet adapter) and note the IPv4 address. On Linux use <code class="i">ip -4 addr</code>. Then from Kali:</p>
+<div class="wrap"><pre>ping -c 2 &lt;HOST_IPV4&gt;</pre></div>
+  <h3 class="win">Allow the Wazuh ports through Windows Firewall <span class="tag">Windows only</span></h3>
+<div class="wrap win"><pre># Elevated PowerShell
+New-NetFirewallRule -DisplayName "Wazuh Agent TCP 1514-1515" -Direction Inbound -Protocol TCP -LocalPort 1514,1515 -Action Allow
+New-NetFirewallRule -DisplayName "Wazuh Agent UDP 1514" -Direction Inbound -Protocol UDP -LocalPort 1514 -Action Allow</pre></div>
+  <p class="lin hide muted">On Linux, allow the same ports if you use a firewall, e.g. <code class="i">sudo ufw allow 1514,1515/tcp</code> and <code class="i">sudo ufw allow 1514/udp</code>.</p>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>Enroll the Wazuh agent on Kali</h2>
+  <p>In the dashboard go to <strong>Agents → Deploy new agent</strong>, pick <strong>DEB amd64</strong>, enter your host IP as the manager address and name the agent <code class="i">kali-endpoint-01</code>. The dashboard generates the repository commands; on Kali add the repo as shown, then install with <code class="i">sudo env</code> so the variables are kept:</p>
+<div class="wrap"><pre>sudo env WAZUH_MANAGER="&lt;HOST_IPV4&gt;" WAZUH_AGENT_NAME="kali-endpoint-01" apt-get update
+sudo env WAZUH_MANAGER="&lt;HOST_IPV4&gt;" WAZUH_AGENT_NAME="kali-endpoint-01" apt-get install -y wazuh-agent</pre></div>
+  <h3>Start the agent and check it</h3>
+<div class="wrap"><pre>sudo systemctl daemon-reload
+sudo systemctl enable --now wazuh-agent
+sudo systemctl status wazuh-agent --no-pager
+sudo tail -n 20 /var/ossec/logs/ossec.log</pre></div>
+  <div class="box ok">✅ <code class="i">kali-endpoint-01</code> should now show as <strong>active</strong> under Endpoints in the dashboard.</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>Generate test telemetry &amp; investigate</h2>
+  <p>Now create events your SIEM should catch.</p>
+  <h3>Failed SSH logins (brute-force simulation)</h3>
+<div class="wrap"><pre>sudo systemctl start ssh
+# Try several logins with a wrong user/password:
+ssh fakeuser@127.0.0.1
+ssh fakeuser@127.0.0.1
+ssh fakeuser@127.0.0.1</pre></div>
+  <h3>A successful login</h3>
+<div class="wrap"><pre>ssh &lt;your_kali_user&gt;@127.0.0.1</pre></div>
+  <h3>File integrity monitoring</h3>
+<div class="wrap"><pre>sudo touch /etc/test-fim.txt
+sudo rm /etc/test-fim.txt</pre></div>
+  <p class="muted">FIM alerts appear after the next scheduled scan (every 12 hours by default) unless you enable realtime monitoring for that directory in the agent's <code class="i">ossec.conf</code>.</p>
+  <h3>Where to look in the dashboard</h3>
+  <ul>
+    <li><strong>Threat Hunting → Dashboard:</strong> authentication failures/successes, alert levels, MITRE ATT&amp;CK techniques (Password Guessing, SSH, Brute Force, Valid Accounts).</li>
+    <li><strong>Threat Hunting → Events:</strong> filter with <code class="i">rule.level: 7 to 11</code> to isolate the brute-force alerts.</li>
+    <li><strong>Endpoints → your agent:</strong> inventory, Vulnerability Detection, Configuration Assessment (CIS score), FIM events.</li>
+  </ul>
+</section>
+
+<section id="trouble">
+  <h2>🧯 Troubleshooting</h2>
+  <p class="muted">Real problems met while building this lab, with fixes that worked.</p>
+
+  <details id="t1"><summary>Dashboard says “not ready yet” or the login fails</summary>
+    <p>The containers are usually still initializing, or they hold stale state.</p>
+<div class="wrap"><pre>docker compose ps
+docker compose logs -f wazuh.indexer
+docker compose logs -f wazuh.dashboard</pre></div>
+    <p>Wait 2–5 minutes until the indexer reports it is running. Still stuck? Do a clean reset (deletes data): <code class="i">docker compose down -v --remove-orphans &amp;&amp; docker compose up -d</code>. Also check that the credentials are <code class="i">admin / SecretPassword</code> unless you changed them.</p>
+  </details>
+
+  <details id="t2"><summary>Docker Desktop won't start the WSL engine (<code>/dev/sde</code> mount error) or “Input/output error”</summary>
+    <p>The WSL virtual disk is corrupted, often after the drive ran out of space.</p>
+    <ol>
+      <li>Free disk space on the Windows drive first.</li>
+      <li>In PowerShell: <code class="i">wsl --shutdown</code></li>
+      <li>If it persists: <code class="i">wsl --unregister docker-desktop</code> (Docker's internal distro only: this does not touch your Ubuntu distro).</li>
+      <li>Relaunch Docker Desktop and wait for “Engine running”, then redeploy the stack.</li>
+    </ol>
+    <p class="muted">If <code>docker: Input/output error</code> appears inside Ubuntu, restart WSL with <code>wsl --shutdown</code> and reopen the terminal.</p>
+  </details>
+
+  <details id="t3"><summary>Almost no free disk space (containers or WSL fail)</summary>
+<div class="wrap"><pre>docker system df
+docker system prune          # stopped containers, unused networks, dangling images
+docker volume prune          # CAUTION: removes unused volumes</pre></div>
+    <p>Also clean temporary files on Windows. The WSL disk file does not shrink automatically: after cleaning, run <code class="i">wsl --shutdown</code> and compact the VHDX if you need the space back.</p>
+  </details>
+
+  <details id="t4"><summary>Kali: “Network is unreachable” when pinging the host</summary>
+    <p>Kali has no IP address or default route.</p>
+<div class="wrap"><pre>ip link show                 # is eth0 UP? NO-CARRIER = adapter not connected in VMware
+sudo ip link set eth0 up
+sudo systemctl restart NetworkManager
+sudo dhclient -v eth0
+ip route                     # you must see a "default via ..." line</pre></div>
+    <p>In VMware: VM → Settings → Network Adapter → <strong>NAT</strong> and tick <strong>Connected</strong> and <strong>Connect at power on</strong>. Then ping again.</p>
+  </details>
+
+  <details id="t5"><summary>Ping works but the agent stays “Never connected” or “Disconnected”</summary>
+    <ul>
+      <li>Firewall: allow TCP 1514–1515 and UDP 1514 on the host (see Step 3).</li>
+      <li>Wrong manager IP: check <code class="i">sudo grep -A2 "&lt;server&gt;" /var/ossec/etc/ossec.conf</code> on Kali. Your host IP may have changed (DHCP).</li>
+      <li>Read the agent log: <code class="i">sudo tail -n 30 /var/ossec/logs/ossec.log</code></li>
+      <li>Fix the IP, then <code class="i">sudo systemctl restart wazuh-agent</code>.</li>
+    </ul>
+  </details>
+
+  <details id="t6"><summary>The indexer container keeps restarting</summary>
+    <ul>
+      <li><strong>vm.max_map_count too low:</strong> run <code class="i">sudo sysctl -w vm.max_map_count=262144</code> again (WSL resets it after <code>wsl --shutdown</code>).</li>
+      <li><strong>Out of memory:</strong> keep the heap at <code class="i">-Xms1g -Xmx1g</code>, close heavy apps, and check your <code class="i">.wslconfig</code> limits.</li>
+      <li>Check the reason: <code class="i">docker compose logs wazuh.indexer | tail -n 50</code></li>
+    </ul>
+  </details>
+
+  <details id="t7"><summary><code>https://localhost</code> does not open</summary>
+    <p>Check that the dashboard container is up with <code class="i">docker compose ps</code> and that port 443 is not used by another program (IIS, another web server). Use <code class="i">https://</code> (not http) and accept the certificate warning.</p>
+  </details>
+
+  <details id="t8"><summary>The VM and Docker together make the PC freeze</summary>
+    <p>With 8&nbsp;GB, give Kali 1.5–2&nbsp;GB, keep WSL at 4&nbsp;GB, and close the browser's extra tabs. Don't run other VMs at the same time.</p>
+  </details>
+</section>
+</main>
+
+<footer>
+  Educational home-lab guide · Lab use only · <a href="README.md">Back to the project README</a>
+</footer>
+
+<script>
+document.querySelectorAll('pre').forEach(function(p){
+  var b=document.createElement('button');b.className='copy';b.textContent='Copy';
+  b.onclick=function(){
+    var t=p.innerText;
+    var done=function(){b.textContent='Copied ✓';setTimeout(function(){b.textContent='Copy'},1500)};
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(done)}
+  };
+  p.parentNode.appendChild(b);
+});
+function setOS(o){
+  var lin=o==='lin';
+  document.querySelectorAll('.win').forEach(function(e){e.classList.toggle('hide',lin)});
+  document.querySelectorAll('.lin').forEach(function(e){e.classList.toggle('hide',!lin)});
+  document.getElementById('bWin').classList.toggle('on',!lin);
+  document.getElementById('bLin').classList.toggle('on',lin);
+  try{localStorage.setItem('os',o)}catch(e){}
+}
+try{setOS(localStorage.getItem('os')||'win')}catch(e){setOS('win')}
+if(location.hash){var el=document.querySelector(location.hash);if(el&&el.tagName==='DETAILS')el.open=true}
+</script>
+</body>
+</html>

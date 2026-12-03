@@ -93,7 +93,10 @@ The complete walkthrough lives in the **[step-by-step guide](https://Ilyas-Bou-L
 
 ## 📸 Results & Screenshots
 
+> [!NOTE]
+> **About the screenshots:** the number shown next to "API" in the dashboard is only the name of the dashboard's API connection, not a password, token, or key. The IP address `192.168.204.128` belongs to a Kali Linux virtual machine on a private network inside my own computer (private ranges like `192.168.x.x` can't be reached from the internet). This is an isolated lab, so no sensitive data is exposed.
 ### Agent enrolled and active
+
 ![Agent active](screenshots/01-agent-active.png)
 
 ### Brute-force detection (8 authentication failures + MITRE mapping)

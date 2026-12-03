@@ -36,7 +36,7 @@
 - Map detections to **MITRE ATT&CK** and review **compliance, vulnerability and configuration** posture.
 - Document everything, including the failures, so the lab is reproducible.
 
-##  Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -69,7 +69,7 @@ flowchart LR
 - **Frameworks:** MITRE ATT&CK, PCI DSS, CIS Benchmarks
 - **Attack simulation:** SSH login attempts (failed & successful)
 
-##  How to Build It
+## How to Build It
 
 The complete walkthrough lives in the **[step-by-step guide](https://Ilyas-Bou-Laabd.github.io/wazuh-mini-soc-homelab/)** (Windows/WSL 2 and native Linux). In short:
 

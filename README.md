@@ -71,7 +71,7 @@ flowchart LR
 
 ## ⚙️ How to Build It
 
-The complete walkthrough lives in the **[step-by-step guide](https://YOUR_USERNAME.github.io/wazuh-mini-soc-homelab/)** (Windows/WSL 2 and native Linux). In short:
+The complete walkthrough lives in the **[step-by-step guide](https://Ilyas-Bou-Laabd.github.io/wazuh-mini-soc-homelab/)** (Windows/WSL 2 and native Linux). In short:
 
 1. **Prepare the host** — cap WSL 2 memory (`.wslconfig`), free disk space *(Windows only)*.
 2. **Deploy Wazuh** — clone the official `wazuh-docker` repo (`v4.14.10`), lower the indexer JVM heap to 1 GB, generate certificates, set `vm.max_map_count`, run `docker compose up -d`.
@@ -127,7 +127,7 @@ Beyond the simulated attacks, Wazuh assessed the endpoint itself:
 | Almost no free disk (~80 MB) | Containers and virtual disk operations failing | Full host drive / bloated Docker data | Freed space, `docker system prune`, removed stale containers/volumes |
 | Kali cannot reach the host | `ping` → `Network is unreachable` | No IP/route on the VM adapter | Set adapter to NAT + connected, bring `eth0` up, request DHCP, verify the default route |
 
-More problems and detailed fixes are in the [guide's troubleshooting section](https://YOUR_USERNAME.github.io/wazuh-mini-soc-homelab/#trouble).
+More problems and detailed fixes are in the [guide's troubleshooting section](https://Ilyas-Bou-Laabd.github.io/wazuh-mini-soc-homelab/#trouble).
 
 ## 🧠 Skills Demonstrated
 - SIEM deployment, tuning and administration (Wazuh)

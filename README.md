@@ -160,9 +160,5 @@ More problems and detailed fixes are in the [guide's troubleshooting section](ht
 ## ⚠️ Disclaimer
 This lab runs in an isolated, private environment for **educational purposes only**. Never run attack simulations against systems you do not own or have permission to test.
 
-## 👤 Author
-**Reda Baaddi** — Cybersecurity student
-📧 baadired6@gmail.com · 🔗 [LinkedIn](#) · 💻 [GitHub](#)
-
 ---
 ⭐ If this project helped you, consider starring the repository!
